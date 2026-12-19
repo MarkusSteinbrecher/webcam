@@ -1,0 +1,18 @@
+{
+  "name": "webcam",
+  "private": true,
+  "version": "0.0.1",
+  "type": "module",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "harvest": "for s in osm wikidata digitraffic nps opentrafficcam; do node tools/harvest/$s.mjs || echo \"harvest $s failed\"; done",
+    "harvest:osm": "node tools/harvest/osm.mjs",
+    "harvest:wikidata": "node tools/harvest/wikidata.mjs",
+    "harvest:digitraffic": "node tools/harvest/digitraffic.mjs",
+    "harvest:nps": "node tools/harvest/nps.mjs",
+    "harvest:opentrafficcam": "node tools/harvest/opentrafficcam.mjs",
+    "catalog": "node tools/build-catalog.mjs"
+  }
+}

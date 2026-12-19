@@ -1,8 +1,8 @@
 # Research: is there a "Radio Browser" for webcams?
 
-_Status: 2026-12-19. Based on web search only — the APIs below could not be
-called from the cloud session that wrote this (network policy), so counts,
-response shapes and terms marked "verify" still need a first-hand check._
+_Status: 2026-12-19. First written from web search only; the open sources were
+then called first-hand the same day (see "Verified first-hand" below). Licence
+terms were not re-read and still need a check before launch._
 
 ## Short answer
 
@@ -26,15 +26,41 @@ Ordered by value for a travel-oriented site.
 
 | Source | Coverage | Licence | Access | Notes |
 |---|---|---|---|---|
-| **OpenStreetMap** `contact:webcam=*` (plus `surveillance=webcam`, `website`/`url` on camera nodes) | Worldwide, scenic + ski + harbour + city cams; ~1 800 uses in 2020, more now (verify on taginfo) | ODbL — attribution + share-alike on the derived database | Overpass API | The nearest thing to a community webcam DB. Links are often pages, not direct images. [CartoCams](https://wiki.openstreetmap.org/wiki/CartoCams) already visualises it. We could also contribute back by mapping cams in OSM. |
-| **Wikidata** property P4238 "webcam page URL" | Worldwide, landmarks/ski resorts/cities | CC0 | SPARQL | Count unverified. Gives coordinates, labels in many languages, images. |
-| **Finland — Digitraffic weathercams** | Whole country, road/weather cams | CC BY 4.0 ("Source: Fintraffic / Digitraffic") | `/api/weathercam/v1/stations`, images at `weathercam.digitraffic.fi/{id}.jpg` | No key. Send a `Digitraffic-User` header. Images refresh ~10 min. |
-| **Singapore — data.gov.sg traffic-images** | Expressways + checkpoints | Singapore Open Data Licence (commercial use OK) | `api.data.gov.sg/v1/transport/traffic-images` | Rate limits / API keys being rolled out. |
+| **OpenStreetMap** `contact:webcam=*` (plus `surveillance=webcam`, `website`/`url` on camera nodes) | Worldwide, scenic + ski + harbour + city cams; 10 367 objects on taginfo (2026-12-19), plus 2 055 `surveillance=webcam` | ODbL — attribution + share-alike on the derived database | Overpass API | The nearest thing to a community webcam DB. Links are often pages, not direct images. [CartoCams](https://wiki.openstreetmap.org/wiki/CartoCams) already visualises it. We could also contribute back by mapping cams in OSM. |
+| **Wikidata** property P4238 "webcam page URL" | Worldwide, landmarks/ski resorts/cities | CC0 | SPARQL | 763 statements, 704 with coordinates. Almost all are pages, not images. Gives labels in many languages. |
+| **Finland — Digitraffic weathercams** | Whole country, road/weather cams | CC BY 4.0 ("Source: Fintraffic / Digitraffic") | `/api/weathercam/v1/stations`, images at `weathercam.digitraffic.fi/{id}.jpg` | No key. Send a `Digitraffic-User` header. 810 stations, 2 282 presets (one image per direction). Images refresh ~10 min. |
+| **Singapore — data.gov.sg traffic-images** | Expressways + checkpoints | Singapore Open Data Licence (commercial use OK) | `api.data.gov.sg/v1/transport/traffic-images` | The v1 endpoint answered with only 8 cameras and no names (normally ~90): check the current v2 API before writing a harvester. |
 | **Australia — Transport for NSW live traffic cameras** | NSW | CC BY | API with key | |
-| **OpenTrafficCamMap** ([GitHub](https://github.com/AidanWelch/OpenTrafficCamMap)) | USA, 9 583 cameras (5 913 JPEG, 3 670 HLS), with lat/lon | Repo is MIT; the feeds belong to each state DOT | `cameras/USA.json` | Verified first-hand. Actively maintained (last commit 2026-12-19). Some states restrict reuse (e.g. PennDOT needs a licence agreement). |
-| **US National Park Service** | US parks — scenic, exactly the travel use case | US public domain | NPS Data API `/webcams` (free key; endpoint to verify) | |
+| **OpenTrafficCamMap** ([GitHub](https://github.com/AidanWelch/OpenTrafficCamMap)) | USA, 9 583 cameras (5 913 JPEG, 3 670 HLS), with lat/lon | Repo is MIT; the feeds belong to each state DOT | `cameras/USA.json` | Only 9 states so far (AL, CA, DE, HI, IN, KY, OH, TN, WA). Actively maintained (last commit 2026-12-19). Some states restrict reuse (e.g. PennDOT needs a licence agreement). |
+| **US National Park Service** | US parks — scenic, exactly the travel use case | US public domain | `developer.nps.gov/api/v1/webcams` (free key; `DEMO_KEY` works for a single run) | 286 webcams, 234 active with coordinates. The API gives the webcam page and sometimes a still, not a live image URL. |
 | Other government feeds | TfL JamCams (London, login required), Ontario 511, Ottawa, Maryland CHART, Seattle, Caltrans, WSDOT, Norway (Statens vegvesen), Hong Kong | Varies per publisher | Varies | Add one by one; check each licence. |
 | **YouTube live streams** | The best scenic cams (beaches, cities, wildlife) | Embedding allowed via the official player if the channel permits it | Hand-curated; Data API `search?eventType=live` to discover | Video IDs change when a broadcast restarts, so store the channel and re-resolve. No open dataset with coordinates was found. |
+
+## Verified first-hand (2026-12-19)
+
+Harvesters for five sources live in `tools/harvest/`; `npm run harvest && npm
+run catalog` builds `public/cams.json`. First run:
+
+| Source | Harvested | In catalogue after de-duplication |
+|---|---|---|
+| OpenStreetMap | 10 313 | 9 438 |
+| OpenTrafficCamMap | 9 583 | 9 303 |
+| Digitraffic | 2 269 | 2 269 |
+| Wikidata | 671 | 619 |
+| NPS | 234 | 233 |
+| **Total** | | **21 862** |
+
+By kind: 11 086 direct images, 6 773 pages (link out), 3 743 HLS, 260 YouTube.
+
+What this shows:
+
+- **OSM is the backbone for travel cams**, about five times larger than the
+  2020 figure suggested. But two thirds of its links are pages, 3 114 have no
+  name, and almost none carry a country: the catalogue needs reverse
+  geocoding and better category guesses (nearly all land in "scenic").
+- Wikidata adds little on top of OSM.
+- The public Overpass server returned 502 on the first try; the harvester
+  falls back to mirrors.
 
 ## Things to stay away from
 
