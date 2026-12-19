@@ -13,6 +13,8 @@
     "harvest:digitraffic": "node tools/harvest/digitraffic.mjs",
     "harvest:nps": "node tools/harvest/nps.mjs",
     "harvest:opentrafficcam": "node tools/harvest/opentrafficcam.mjs",
-    "catalog": "node tools/build-catalog.mjs"
+    "catalog": "node tools/build-catalog.mjs",
+    "enrich": "node tools/enrich.mjs",
+    "probe": "node tools/probe.mjs"
   }
 }

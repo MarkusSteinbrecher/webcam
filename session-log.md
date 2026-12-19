@@ -21,3 +21,16 @@
   per-state terms.
 - No health probe, no scheduled harvest (GitHub Actions), no frontend, no
   devhub registry entry and no HQ project page yet.
+
+## 2026-12-19 (later): plan, issues, agents started
+
+**Done**
+- `docs/implementation-plan.md`, `docs/catalogue-schema.md` and ADR 0001
+  (scope, display, licence; status Proposed).
+- GitHub issues #1–#11: #1–#3 are milestone 1, #4–#9 carry the `handover`
+  label, #10–#11 are for later.
+- Registered `webcam` in devhub on port 5182 (`http://webcam.localhost`).
+
+**Open**
+- Milestone 1 work packages #1–#3 (started with Opus 5.5 agents).
+- ADR 0001 needs a yes or changes.
