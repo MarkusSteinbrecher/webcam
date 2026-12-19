@@ -63,3 +63,15 @@
 - Probe: a timeout counts as dead, from a single vantage point.
 - About 440 OSM entries on wind-station sites are "weather" and may show no
   camera.
+
+## 2026-12-19 (late): pushed, Mac mini set up
+
+**Done**
+- Milestone 1 committed and pushed (3b70a2b).
+- Mac mini: repo cloned to `~/Code/webcam`, `npm ci`, harvested data copied
+  from the MacBook, catalogue built, devhub registry updated and rendered.
+
+**Open**
+- `devhub always webcam` on the mini needs sudo; run it in a terminal there.
+- The mini cannot pull from GitHub over SSH (keychain locked, `gh` token
+  invalid); the devhub commit was sent to it directly over SSH.
