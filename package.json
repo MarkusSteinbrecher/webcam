@@ -7,6 +7,12 @@
     "node": ">=20.0.0"
   },
   "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "test:tools": "node --test tools/*.test.mjs",
+    "typecheck": "tsc --noEmit",
     "harvest": "for s in osm wikidata digitraffic nps opentrafficcam; do node tools/harvest/$s.mjs || echo \"harvest $s failed\"; done",
     "harvest:osm": "node tools/harvest/osm.mjs",
     "harvest:wikidata": "node tools/harvest/wikidata.mjs",
@@ -15,6 +21,19 @@
     "harvest:opentrafficcam": "node tools/harvest/opentrafficcam.mjs",
     "catalog": "node tools/build-catalog.mjs",
     "enrich": "node tools/enrich.mjs",
-    "probe": "node tools/probe.mjs"
+    "probe": "node tools/probe.mjs",
+    "check-catalog": "node tools/check-catalog.mjs"
+  },
+  "dependencies": {
+    "hls.js": "^1.7.5",
+    "leaflet": "^1.9.4",
+    "supercluster": "^9.1.0"
+  },
+  "devDependencies": {
+    "@types/geojson": "^7946.0.16",
+    "@types/leaflet": "^1.9.23",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.4",
+    "vitest": "^4.1.12"
   }
 }

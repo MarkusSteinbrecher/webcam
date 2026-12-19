@@ -24,7 +24,8 @@ const cams = all
       lon: w.longitude || NaN,
       kind: 'page', // the page embeds the live image or stream; `thumbnail` is a still
       url: w.url,
-      thumbnail: w.images?.[0]?.url,
+      // The API sometimes prefixes the host twice ("https://www.nps.govhttps://…").
+      thumbnail: w.images?.[0]?.url?.replace(/^https?:\/\/[^/]*(?=https?:\/\/)/, ''),
       country: 'US',
       region: park?.states,
       place: park?.fullName,

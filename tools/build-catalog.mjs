@@ -2,9 +2,15 @@
 // Curated cams win; after that sources win in SOURCE_ORDER. Two records are
 // the same camera when they share a URL (ignoring scheme, "www." and a
 // trailing slash).
+//
+// Steps: merge and de-duplicate -> drop dead cameras (data/health.json, see
+// tools/health-filter.mjs) -> enrich (country, name, place, category; see
+// tools/enrich.mjs) -> write public/cams.json and print stats.
 import { mkdir, readFile, readdir, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
+import { CREDITS, enrichAll, loadGeo } from './enrich.mjs';
 import { RAW_DIR, ROOT } from './harvest/lib.mjs';
+import { dropDead, loadHealth, MAX_FAILS } from './health-filter.mjs';
 
 const SOURCE_ORDER = ['nps', 'digitraffic', 'osm', 'wikidata', 'opentrafficcam'];
 
@@ -25,7 +31,7 @@ const urlKey = (url) =>
     .toLowerCase();
 
 const sources = {};
-const cams = [];
+let cams = [];
 const byUrl = new Map();
 const ids = new Set();
 const dropped = {};
@@ -58,22 +64,44 @@ for (const f of files) {
   for (const c of list) add(c, source);
 }
 
+// Health hook: drop cameras the probe saw fail MAX_FAILS runs in a row.
+const health = loadHealth();
+const { kept, dropped: dead } = dropDead(cams, health);
+cams = kept;
+
+const { cams: enriched, stats } = enrichAll(cams, loadGeo());
+cams = enriched;
+
 for (const [name, meta] of Object.entries(sources)) meta.count = cams.filter((c) => c.source === name).length;
 
 await mkdir(resolve(ROOT, 'public'), { recursive: true });
 await writeFile(
   resolve(ROOT, 'public/cams.json'),
-  JSON.stringify({ built: new Date().toISOString(), count: cams.length, sources, cams }) + '\n',
+  JSON.stringify({ built: new Date().toISOString(), count: cams.length, sources, credits: CREDITS, cams }) + '\n',
 );
 
-const tally = (field) =>
-  Object.entries(cams.reduce((a, c) => ((a[c[field] ?? '—'] = (a[c[field] ?? '—'] || 0) + 1), a), {}))
+const tally = (list, field) =>
+  Object.entries(list.reduce((a, c) => ((a[c[field] ?? '—'] = (a[c[field] ?? '—'] || 0) + 1), a), {}))
     .sort((a, b) => b[1] - a[1])
     .map(([k, n]) => `${k} ${n}`)
     .join(', ');
+const fmt = (o) => Object.entries(o).map(([k, n]) => `${k} ${n}`).join(', ') || '—';
 
 console.log(`public/cams.json: ${cams.length} cams`);
-console.log(`  by source:   ${tally('source')}`);
-console.log(`  by kind:     ${tally('kind')}`);
-console.log(`  by category: ${tally('category')}`);
+console.log(`  by source:   ${tally(cams, 'source')}`);
+console.log(`  by kind:     ${tally(cams, 'kind')}`);
+console.log(`  by category: ${tally(cams, 'category')}`);
 console.log(`  duplicates dropped: ${JSON.stringify(dropped)}`);
+console.log(
+  health
+    ? `  dead dropped (fails >= ${MAX_FAILS}, health checked ${health.checked ?? 'never'}): ${dead.length}`
+    : '  dead dropped: — (no data/health.json)',
+);
+console.log(`  without country: ${cams.filter((c) => !c.country).length}`);
+console.log(`  without name:    ${cams.filter((c) => !c.name).length}`);
+console.log(`  without place:   ${cams.filter((c) => !c.place).length}`);
+console.log(`  country from: ${fmt(stats.country)}; differs from source: ${stats.countryChanged}`);
+console.log(`  name filled from: ${fmt(stats.name)}`);
+console.log(`  place filled from: ${fmt(stats.place)}`);
+console.log('  category by source:');
+for (const name of Object.keys(sources)) console.log(`    ${name}: ${tally(cams.filter((c) => c.source === name), 'category')}`);

@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="description" content="Find public webcams on a map: beaches, mountains, cities and harbours, live." />
+    <title>Webcams</title>
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <script>
+      // Apply a saved theme before first paint (src/theme.ts owns the logic).
+      try {
+        var t = localStorage.getItem('webcam.theme');
+        if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t;
+      } catch (e) {}
+    </script>
+  </head>
+  <body>
+    <div class="app">
+      <!-- top bar -->
+      <header class="sd-nav app-topbar">
+        <a class="sd-nav__brand app-brand" href="./">
+          <span class="app-brand__mark" aria-hidden="true"></span>
+          <span class="app-brand__name">Webcams</span>
+        </a>
+        <form class="app-search" role="search" id="search-form">
+          <label class="sd-visually-hidden" for="search">Search cameras by name or place</label>
+          <span class="app-search__icon" data-icon="search"></span>
+          <input id="search" type="search" placeholder="Search name or place" autocomplete="off" enterkeyhint="search" spellcheck="false" />
+        </form>
+        <div class="sd-nav__end app-topbar__end">
+          <button type="button" data-variant="ghost" data-icon-only id="theme-toggle" aria-label="Theme"></button>
+          <button type="button" data-variant="ghost" data-icon-only id="about-open" aria-label="About and licences" aria-haspopup="dialog"></button>
+        </div>
+      </header>
+
+      <div class="app-body">
+        <!-- panel: side column on wide screens, bottom sheet on phones -->
+        <aside class="app-panel" id="panel" data-sheet="peek" aria-label="Cameras">
+          <button type="button" class="app-panel__handle" id="sheet-handle" aria-controls="panel" aria-expanded="false">
+            <span class="app-panel__grip" aria-hidden="true"></span>
+            <span class="sd-visually-hidden">Show or hide the list</span>
+          </button>
+
+          <!-- browse view: filters + list -->
+          <section class="app-browse" id="browse" aria-labelledby="browse-title">
+            <div class="app-browse__head">
+              <h1 class="app-browse__title" id="browse-title">Loading cameras…</h1>
+              <button type="button" data-size="sm" id="fit">Fit map</button>
+            </div>
+
+            <div class="app-filters" id="filters">
+              <div class="app-chips" id="category-chips" role="group" aria-label="Categories"></div>
+              <div class="app-filters__row">
+                <label class="sd-visually-hidden" for="country">Country</label>
+                <select id="country"></select>
+                <button type="button" class="app-chip" id="favourites-only" aria-pressed="false"></button>
+              </div>
+              <p class="app-legend" aria-hidden="true">
+                <span class="app-legend__item"><span class="app-pin__dot"></span>shown here</span>
+                <span class="app-legend__item"><span class="app-pin__dot" data-hollow></span>opens source site</span>
+                <span class="app-legend__item"><span class="app-pin__dot" data-shape="square"></span>traffic</span>
+              </p>
+            </div>
+
+            <div class="app-list-head">
+              <h2 class="app-list-head__title" id="list-title">Cameras in view</h2>
+              <button type="button" data-variant="ghost" data-size="sm" id="list-clear" hidden>Clear</button>
+            </div>
+            <ul class="sd-list app-list" id="list" aria-labelledby="list-title"></ul>
+            <p class="app-empty" id="list-empty" hidden></p>
+
+            <p class="app-panel__footer">
+              Catalogue under the <a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noopener noreferrer">ODbL</a><span id="credits-line"></span>
+              · <a href="#about" id="about-link">About and licences</a>
+            </p>
+          </section>
+
+          <!-- camera view -->
+          <section class="app-viewer" id="viewer" hidden aria-labelledby="viewer-title">
+            <div class="app-viewer__bar">
+              <button type="button" data-variant="ghost" data-size="sm" id="viewer-back"></button>
+              <div class="app-viewer__actions">
+                <button type="button" data-variant="ghost" data-icon-only id="viewer-fav" aria-pressed="false" aria-label="Favourite"></button>
+                <button type="button" data-variant="ghost" data-icon-only id="viewer-close" aria-label="Close camera"></button>
+              </div>
+            </div>
+            <header class="app-viewer__head">
+              <h2 class="app-viewer__title" id="viewer-title"></h2>
+              <p class="app-viewer__subtitle" id="viewer-subtitle"></p>
+            </header>
+            <div class="app-viewer__media" id="viewer-media"></div>
+            <p class="app-viewer__status" id="viewer-status" aria-live="polite"></p>
+            <div class="app-viewer__details" id="viewer-details"></div>
+          </section>
+        </aside>
+
+        <!-- content: the map -->
+        <main class="app-map" id="map" aria-label="Map of webcams"></main>
+      </div>
+    </div>
+
+    <!-- sheet: about and licences -->
+    <dialog id="about" class="app-about" aria-labelledby="about-title">
+      <div class="sd-dialog__header">
+        <h2 class="sd-dialog__title" id="about-title">About this map</h2>
+        <button type="button" data-variant="ghost" data-icon-only id="about-close" aria-label="Close"></button>
+      </div>
+      <div class="sd-dialog__body app-about__body" id="about-body"></div>
+    </dialog>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

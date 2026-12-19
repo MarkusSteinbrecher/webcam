@@ -1,0 +1,662 @@
+/* Webcams — app styles on top of SteinerDesign (vendored v1.1.0, src/vendor/steinerdesign).
+   Tokens only: no raw colours, sizes, spacing, radii or shadows (design-system AGENTS.md "Values").
+   Region and component names: docs/ui-anatomy.md. Project classes use the `app-` prefix. */
+
+:root {
+  /* Side column width on wide screens: 4 × space 24 (384px). */
+  --panel-width: calc(var(--space-24) * 4);
+  /* Bottom sheet heights on phones; percentages of the area under the top bar.
+     Peek shows the handle, the count, the category chips and the country row. */
+  --sheet-peek: calc(var(--space-24) + var(--space-12) + var(--space-2) + env(safe-area-inset-bottom));
+  --sheet-half: 60%;
+  --sheet-full: calc(100% - var(--space-4));
+}
+
+/* SteinerDesign's element styles (button { display: inline-flex } …) sit in
+   cascade layers and would beat the UA's [hidden] rule; keep hidden hidden. */
+[hidden] {
+  display: none !important;
+}
+
+html,
+body {
+  height: 100%;
+}
+body {
+  overflow: hidden;
+}
+
+.app {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  height: 100vh;
+  height: 100dvh;
+}
+
+/* ── top bar ─────────────────────────────────────────────────────────────── */
+
+.app-topbar {
+  gap: var(--space-3);
+  align-items: center;
+  position: relative;
+  z-index: 1200;
+  padding-top: env(safe-area-inset-top);
+  box-sizing: content-box;
+}
+.app-brand {
+  gap: var(--space-2);
+}
+.app-brand__mark {
+  width: var(--space-3);
+  height: var(--space-3);
+  background: var(--accent-solid);
+  border-radius: var(--radius-sm);
+}
+.app-search {
+  position: relative;
+  flex: 1 1 auto;
+  min-width: 0;
+  max-width: var(--panel-width);
+  display: flex;
+  align-items: center;
+}
+.app-search__icon {
+  position: absolute;
+  inset-inline-start: var(--space-3);
+  display: flex;
+  color: var(--fg-subtle);
+  pointer-events: none;
+}
+.app-search input {
+  padding-inline-start: var(--space-8);
+}
+.app-topbar__end {
+  gap: var(--space-1);
+}
+
+/* ── body: panel + map ───────────────────────────────────────────────────── */
+
+.app-body {
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--panel-width) minmax(0, 1fr);
+  min-height: 0;
+}
+
+.app-panel {
+  position: relative;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--bg-page);
+  border-inline-end: var(--border-hairline) solid var(--border-subtle);
+  padding: var(--space-4) var(--space-5) var(--space-6);
+  z-index: 1100;
+}
+.app-panel__handle {
+  display: none;
+}
+
+.app-map {
+  min-height: 0;
+  height: 100%;
+}
+
+/* ── browse view ─────────────────────────────────────────────────────────── */
+
+.app-browse {
+  display: grid;
+  gap: var(--space-4);
+  align-content: start;
+}
+.app-browse__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+.app-browse__title {
+  font: var(--font-title);
+  letter-spacing: var(--tracking-xl);
+}
+
+.app-filters {
+  display: grid;
+  gap: var(--space-3);
+}
+.app-filters__row {
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+}
+.app-filters__row select {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+/* chip: a filter value that is on or off */
+.app-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+.app-chip {
+  position: relative;
+  height: var(--control-sm);
+  padding: 0 var(--space-3);
+  gap: var(--space-2);
+  flex: none;
+}
+.app-chip__count {
+  font: var(--font-caption);
+  letter-spacing: var(--tracking-xs);
+  color: var(--fg-muted);
+  font-variant-numeric: tabular-nums;
+}
+.app-chip[aria-pressed='true'] {
+  background: var(--accent-tint);
+  border-color: var(--accent-border);
+  color: var(--accent-fg);
+}
+.app-chip[aria-pressed='true'] .app-chip__count {
+  color: var(--accent-fg);
+}
+.app-chip[aria-pressed='true']:hover {
+  border-color: var(--accent-solid);
+}
+.app-chip[aria-pressed='true'] svg path,
+#viewer-fav[aria-pressed='true'] svg path,
+.app-row__fav svg path {
+  fill: currentColor;
+}
+.app-filters__row .app-chip {
+  height: var(--control-md);
+}
+
+.app-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-4);
+  font: var(--font-caption);
+  letter-spacing: var(--tracking-xs);
+  color: var(--fg-muted);
+}
+.app-legend__item {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.app-list-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  min-height: var(--control-sm);
+  margin-bottom: calc(var(--space-2) * -1);
+}
+.app-list-head__title {
+  font: var(--font-label);
+  letter-spacing: var(--tracking-sm);
+  color: var(--fg-muted);
+}
+.app-row[aria-current='true'] {
+  background: var(--accent-tint);
+}
+.app-row__fav {
+  color: var(--accent-fg);
+}
+.app-empty {
+  font: var(--font-caption);
+  letter-spacing: var(--tracking-xs);
+  color: var(--fg-muted);
+}
+.app-panel__footer {
+  font: var(--font-caption);
+  letter-spacing: var(--tracking-xs);
+  color: var(--fg-muted);
+}
+.app-panel__footer a {
+  color: var(--fg-muted);
+}
+
+/* ── map markers ─────────────────────────────────────────────────────────── */
+
+/* pin: one camera. Filled = shown here, hollow = opens the source site,
+   square = traffic, accent = selected (shape carries the category, not colour). */
+.app-pin__dot {
+  display: inline-block;
+  width: var(--space-4);
+  height: var(--space-4);
+  border-radius: var(--radius-pill);
+  background: var(--fg-default);
+  border: var(--border-focus) solid var(--bg-raised);
+  flex: none;
+}
+.app-pin__dot[data-hollow] {
+  background: var(--bg-raised);
+  border-color: var(--fg-default);
+}
+.app-pin__dot[data-shape='square'] {
+  border-radius: var(--radius-sm);
+}
+.app-pin .app-pin__dot {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  cursor: pointer;
+  transition: transform var(--duration) var(--ease);
+}
+.app-pin .app-pin__dot::after {
+  /* larger hit area than the visible dot */
+  content: '';
+  position: absolute;
+  inset: calc(var(--space-2) * -1);
+}
+.app-pin:hover .app-pin__dot {
+  transform: translate(-50%, -50%) scale(1.25);
+}
+.app-pin .app-pin__dot[data-selected] {
+  width: var(--space-6);
+  height: var(--space-6);
+  background: var(--accent-solid);
+  border-color: var(--bg-raised);
+  box-shadow: 0 0 0 var(--border-hairline) var(--accent-solid);
+}
+
+/* cluster: several cameras, with their count */
+.app-cluster__dot {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  display: grid;
+  place-items: center;
+  min-width: var(--space-6);
+  height: var(--space-6);
+  padding-inline: var(--space-1);
+  border-radius: var(--radius-pill);
+  background: var(--bg-raised);
+  border: var(--border-focus) solid var(--border-strong);
+  color: var(--fg-default);
+  font: var(--font-label);
+  letter-spacing: var(--tracking-sm);
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  transition: border-color var(--duration) var(--ease);
+}
+.app-cluster__dot[data-size='m'] {
+  min-width: var(--space-8);
+  height: var(--space-8);
+}
+.app-cluster__dot[data-size='l'] {
+  min-width: var(--space-10);
+  height: var(--space-10);
+}
+.app-cluster__dot[data-size='xl'] {
+  min-width: var(--space-12);
+  height: var(--space-12);
+}
+.app-cluster:hover .app-cluster__dot {
+  border-color: var(--fg-default);
+}
+.app-pin:focus-visible,
+.app-cluster:focus-visible {
+  outline: none;
+}
+.app-pin:focus-visible .app-pin__dot,
+.app-cluster:focus-visible .app-cluster__dot {
+  outline: var(--border-focus) solid var(--focus-ring);
+  outline-offset: var(--focus-offset);
+}
+
+/* Leaflet chrome on SteinerDesign roles */
+.leaflet-container {
+  background: var(--bg-surface);
+  font: var(--font-body);
+  letter-spacing: var(--tracking-md);
+}
+/* Base map: OSM's colourful tiles toned down so the markers and the one red
+   accent carry the page; in dark they are inverted. Filter amounts are image
+   adjustments, not design values, so they are written here. */
+.app-map[data-map-theme='light'] .leaflet-tile-pane {
+  filter: grayscale(0.7) contrast(0.9) brightness(1.04);
+}
+.app-map[data-map-theme='dark'] .leaflet-tile-pane {
+  filter: grayscale(0.7) invert(1) hue-rotate(180deg) brightness(0.85) contrast(0.85);
+}
+.leaflet-bar,
+.leaflet-touch .leaflet-bar {
+  border: var(--border-hairline) solid var(--border-default);
+  border-radius: var(--radius-md);
+  box-shadow: none;
+  overflow: hidden;
+}
+.leaflet-bar a,
+.leaflet-touch .leaflet-bar a {
+  width: var(--control-md);
+  height: var(--control-md);
+  line-height: var(--control-md);
+  background: var(--bg-raised);
+  color: var(--fg-default);
+  border-bottom-color: var(--border-subtle);
+  border-radius: 0;
+}
+.leaflet-bar a:hover {
+  background: var(--fill-hover);
+  color: var(--fg-default);
+}
+.leaflet-bar a.leaflet-disabled {
+  background: var(--fill-subtle);
+  color: var(--fg-subtle);
+}
+.leaflet-control-attribution.leaflet-control {
+  background: var(--bg-page);
+  color: var(--fg-muted);
+  font: var(--font-caption);
+  letter-spacing: var(--tracking-xs);
+  padding: 0 var(--space-1);
+  border-top-left-radius: var(--radius-sm);
+}
+.leaflet-control-attribution a {
+  color: var(--fg-muted);
+}
+
+/* ── camera view ─────────────────────────────────────────────────────────── */
+
+.app-viewer {
+  display: grid;
+  gap: var(--space-3);
+  align-content: start;
+}
+.app-viewer__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin-inline-start: calc(var(--space-2) * -1);
+  margin-inline-end: calc(var(--space-2) * -1);
+}
+.app-viewer__actions {
+  display: flex;
+  gap: var(--space-1);
+}
+#viewer-fav[aria-pressed='true'] {
+  color: var(--accent-fg);
+}
+.app-viewer__head {
+  display: grid;
+  gap: var(--space-half);
+}
+.app-viewer__title {
+  font: var(--font-title);
+  letter-spacing: var(--tracking-xl);
+  overflow-wrap: anywhere;
+}
+.app-viewer__subtitle {
+  font: var(--font-body);
+  letter-spacing: var(--tracking-md);
+  color: var(--fg-muted);
+}
+
+.app-viewer__media {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 16 / 9;
+  background: var(--fill-subtle);
+  border: var(--border-hairline) solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+}
+.app-viewer__media[data-state='error'],
+.app-viewer__media[data-state='link'] {
+  aspect-ratio: auto;
+  background: transparent;
+  border: 0;
+  place-items: stretch;
+}
+.app-viewer__img,
+.app-viewer__video,
+.app-viewer__frame {
+  grid-area: 1 / 1;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  border: 0;
+}
+.app-viewer__media[data-state='loading'] .app-viewer__img {
+  visibility: hidden;
+}
+.app-spinner {
+  grid-area: 1 / 1;
+  font: var(--font-caption);
+  letter-spacing: var(--tracking-xs);
+  color: var(--fg-muted);
+}
+.app-viewer__notice {
+  width: 100%;
+}
+.app-viewer__notice p {
+  overflow-wrap: anywhere;
+}
+.app-viewer__status {
+  font: var(--font-caption);
+  letter-spacing: var(--tracking-xs);
+  color: var(--fg-muted);
+  min-height: var(--leading-xs);
+  margin-top: calc(var(--space-1) * -1);
+}
+
+.app-linkout {
+  display: grid;
+  gap: var(--space-3);
+  justify-items: start;
+  padding: var(--space-4);
+  border: var(--border-hairline) solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  background: var(--bg-surface);
+}
+.app-linkout__thumb {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  border-radius: var(--radius-sm);
+}
+.app-linkout__text {
+  color: var(--fg-muted);
+}
+.app-linkout__button svg {
+  width: var(--space-4);
+  height: var(--space-4);
+}
+
+.app-viewer__details {
+  display: grid;
+  gap: var(--space-3);
+  padding-top: var(--space-3);
+  border-top: var(--border-hairline) solid var(--border-subtle);
+}
+.app-viewer__meta,
+.app-viewer__attribution {
+  font: var(--font-caption);
+  letter-spacing: var(--tracking-xs);
+  color: var(--fg-muted);
+}
+.app-viewer__description {
+  color: var(--fg-muted);
+}
+.app-viewer__links {
+  display: grid;
+  gap: var(--space-1);
+  padding: 0;
+  margin: 0;
+}
+.app-viewer__links a,
+.app-viewer__notice a {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  overflow-wrap: anywhere;
+}
+
+/* ── about dialog ────────────────────────────────────────────────────────── */
+
+.app-about {
+  width: min(calc(var(--space-24) * 6.5), 100vw - var(--space-8));
+  max-height: calc(100dvh - var(--space-8));
+}
+.app-about[open] {
+  display: flex;
+  flex-direction: column;
+}
+.app-about__body {
+  overflow-y: auto;
+  /* rows keep their content height while the body scrolls (the table
+     wrapper scrolls sideways and would otherwise shrink to nothing) */
+  grid-auto-rows: max-content;
+  align-content: start;
+}
+.app-about__h {
+  font: var(--font-label);
+  letter-spacing: var(--tracking-sm);
+  color: var(--fg-default);
+  margin-top: var(--space-2);
+  margin-bottom: calc(var(--space-2) * -1);
+}
+.app-about__table {
+  overflow-x: auto;
+}
+.app-about__table td {
+  color: var(--fg-default);
+}
+.app-about__attr {
+  display: block;
+  font: var(--font-caption);
+  letter-spacing: var(--tracking-xs);
+  color: var(--fg-muted);
+}
+
+/* ── touch: targets of at least 44px ─────────────────────────────────────── */
+
+@media (pointer: coarse) {
+  button[data-icon-only] {
+    width: var(--control-lg);
+    height: var(--control-lg);
+  }
+  .app-chip::after {
+    content: '';
+    position: absolute;
+    inset: calc((var(--control-sm) - var(--control-lg)) / 2) 0;
+  }
+  .app-filters__row .app-chip::after {
+    inset: calc((var(--control-md) - var(--control-lg)) / 2) 0;
+  }
+  #viewer-back,
+  #fit,
+  #list-clear {
+    position: relative;
+  }
+  #viewer-back::after,
+  #fit::after,
+  #list-clear::after {
+    content: '';
+    position: absolute;
+    inset: calc((var(--control-sm) - var(--control-lg)) / 2) 0;
+  }
+  .leaflet-touch .leaflet-bar a {
+    width: var(--control-lg);
+    height: var(--control-lg);
+    line-height: var(--control-lg);
+  }
+}
+
+/* ── phone: the panel becomes a bottom sheet over a full-screen map ──────── */
+
+@media (max-width: 767px) {
+  .app-brand__name {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .app-search {
+    max-width: none;
+  }
+
+  .app-body {
+    display: block;
+  }
+  .app-map {
+    position: absolute;
+    inset: 0 0 var(--sheet-peek) 0;
+    height: auto;
+  }
+
+  .app-panel {
+    position: absolute;
+    inset-inline: 0;
+    bottom: 0;
+    height: var(--sheet-peek);
+    padding: 0 var(--space-gutter) calc(var(--space-6) + env(safe-area-inset-bottom));
+    background: var(--bg-raised);
+    border: var(--border-hairline) solid var(--border-default);
+    border-bottom: 0;
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+    box-shadow: var(--shadow-popover);
+    transition: height var(--duration) var(--ease);
+  }
+  .app-panel[data-sheet='half'] {
+    height: var(--sheet-half);
+  }
+  .app-panel[data-sheet='full'] {
+    height: var(--sheet-full);
+  }
+  .app-panel[data-dragging] {
+    transition: none;
+  }
+  .app-panel[data-sheet='peek'] {
+    overflow: hidden;
+  }
+
+  .app-panel__handle {
+    all: unset;
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 100%;
+    height: var(--space-6);
+    background: var(--bg-raised);
+    cursor: grab;
+    touch-action: none;
+  }
+  .app-panel__handle:focus-visible {
+    outline: var(--border-focus) solid var(--focus-ring);
+    outline-offset: calc(var(--border-focus) * -1);
+  }
+  .app-panel__grip {
+    width: var(--space-10);
+    height: var(--space-1);
+    border-radius: var(--radius-pill);
+    background: var(--border-default);
+  }
+
+  /* the chips scroll sideways in one row so the peek height shows them */
+  .app-chips {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    margin-inline: calc(var(--space-gutter) * -1);
+    padding-inline: var(--space-gutter);
+    padding-block: var(--space-2);
+    margin-block: calc(var(--space-2) * -1);
+  }
+  .app-chips::-webkit-scrollbar {
+    display: none;
+  }
+  .app-browse {
+    gap: var(--space-3);
+  }
+}

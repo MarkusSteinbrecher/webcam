@@ -1,0 +1,128 @@
+name: Harvest and deploy
+
+# Weekly: harvest every source, build the catalogue, probe the cameras,
+# rebuild without the dead ones, commit the probe state (data/health.json)
+# and publish the site to GitHub Pages.
+#
+#   harvest -> catalog -> check -> probe -> catalog -> check
+#     -> commit data/health.json -> build -> upload -> deploy
+#
+# A harvester that fails does not fail `npm run harvest` (the loop in
+# package.json carries on), so tools/check-catalog.mjs is the gate: it stops
+# the run before anything is published when the catalogue is below the floor
+# or a source is missing or has shrunk by half since the live site.
+#
+# No branch name is written here: schedules run on the default branch and
+# the health commit goes back to whichever branch the run checked out.
+
+on:
+  schedule:
+    - cron: '23 3 * * 1' # Mondays 03:23 UTC
+  workflow_dispatch:
+
+permissions: {}
+
+# One Pages publish at a time; never cancel a run that is half-way through
+# committing probe state.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    permissions:
+      contents: write # push data/health.json
+      pages: read # configure-pages reads the site URL
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+
+      - run: npm ci
+
+      # Gives the live site's URL, used to compare against the last catalogue.
+      - id: pages
+        uses: actions/configure-pages@v6
+
+      - name: Harvest
+        env:
+          NPS_API_KEY: ${{ secrets.NPS_API_KEY || 'DEMO_KEY' }}
+        run: npm run harvest
+
+      - name: Build the catalogue
+        run: npm run catalog
+
+      - name: Check the catalogue
+        env:
+          PREVIOUS: ${{ steps.pages.outputs.base_url }}/cams.json
+        run: node tools/check-catalog.mjs --previous "$PREVIOUS"
+
+      # Exit code 3 is the probe's circuit breaker (most checks failed, so the
+      # runner's network is the likelier culprit): health.json is left as it
+      # was and the run carries on with last week's state. Anything else
+      # non-zero is a crash and fails the run. node is called directly so the
+      # exit code reaches the shell unchanged; it is the same as `npm run probe`.
+      - name: Probe the cameras
+        run: |
+          set +e
+          node tools/probe.mjs --concurrency 32 --budget 2700
+          code=$?
+          if [ "$code" -eq 3 ]; then
+            echo "::warning::probe circuit breaker tripped; data/health.json not updated"
+            exit 0
+          fi
+          exit "$code"
+
+      - name: Rebuild the catalogue without dead cameras
+        run: npm run catalog
+
+      - name: Check the catalogue again
+        env:
+          PREVIOUS: ${{ steps.pages.outputs.base_url }}/cams.json
+        run: node tools/check-catalog.mjs --previous "$PREVIOUS"
+
+      - name: Commit data/health.json
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/health.json
+          if git diff --cached --quiet; then
+            echo "data/health.json unchanged"
+            exit 0
+          fi
+          git commit -q -m "health: probe run $(date -u +%F)"
+          for attempt in 1 2 3; do
+            if git pull --rebase -q origin "$GITHUB_REF_NAME" && git push -q origin "HEAD:$GITHUB_REF_NAME"; then
+              echo "pushed on attempt $attempt"
+              exit 0
+            fi
+            sleep 10
+          done
+          echo "::error::could not push data/health.json"
+          exit 1
+
+      - name: Build the site
+        run: npm run build
+
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5

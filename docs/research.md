@@ -62,6 +62,38 @@ What this shows:
 - The public Overpass server returned 502 on the first try; the harvester
   falls back to mirrors.
 
+### Enrichment (2026-12-19)
+
+`tools/enrich.mjs` now fills country, place, name and category offline (see
+[catalogue-schema.md](catalogue-schema.md#build-steps)). Two datasets are
+vendored in `data/geo/`, both retrieved 2026-12-19 and prepared by
+`tools/geodata/prepare.mjs`:
+
+| Dataset | Use | Licence | Size |
+|---|---|---|---|
+| [Natural Earth](https://www.naturalearthdata.com/) 1:10m Admin 0 – Countries | Country from coordinates | Public domain | 1.8 MB gzip (simplified to ~300 m, 239 countries) |
+| [GeoNames](https://www.geonames.org/) cities1000, without city districts | Place and fallback names | CC BY 4.0: credit "GeoNames" | 1.8 MB gzip (162 533 places) |
+
+The catalogue carries both in its `credits` list; the site must show the
+GeoNames credit.
+
+On the same raw data as the table above (21 862 cameras):
+
+| | Before | After |
+|---|---|---|
+| Cameras without country | 9 299 | 0 |
+| Cameras without name | 2 698 | 3 (URL is a bare IP address) |
+| Cameras without place | 15 967 | 1 797 |
+| OSM categories | scenic 9 371, traffic 22, airport 25, city 8, mountain 6, harbour 6 | traffic 4 102, scenic 3 864, weather 622, mountain 326, city 255, harbour 117, beach 67, airport 63, wildlife 22 |
+
+Known limits: Natural Earth borders can be 2–3 km off (Teno river, Lac de
+Vonnes), so within 3 km of the source's own country the source wins; the
+Vatican is a tiny outline in Natural Earth, so cameras on St Peter's Square
+come out as `IT`. The OSM numbers above come from records harvested before the
+harvester kept OSM tags; the tag rules take effect at the next OSM harvest
+(two Overpass attempts on 2026-12-19 failed with 502/504 on all mirrors).
+`public/cams.json` grew from 5.8 MB to 6.3 MB (0.95 MB gzip), mostly from `place`.
+
 ## Things to stay away from
 
 - Insecam, Shodan-style scanners (`scan-for-webcams`), Opentopia: these list

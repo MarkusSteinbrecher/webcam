@@ -46,8 +46,9 @@ export function cam({ id, name, lat, lon, url, kind, ...rest }) {
   if (!id || !url || !Number.isFinite(lat) || !Number.isFinite(lon)) return null;
   if (lat === 0 && lon === 0) return null;
   if (Math.abs(lat) > 90 || Math.abs(lon) > 180) return null;
-  kind = kind || kindOf(url);
-  if (!kind) return null;
+  const guessed = kindOf(url); // null when the URL is relative or not http(s)
+  if (!guessed) return null;
+  kind = kind || guessed;
   const out = { id, name: name?.trim() || null, lat: round(lat), lon: round(lon), kind, url };
   for (const [k, v] of Object.entries(rest)) if (v !== undefined && v !== null && v !== '') out[k] = v;
   return out;

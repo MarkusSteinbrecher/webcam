@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "webcam",
+      "runtimeExecutable": "/opt/homebrew/bin/devhub",
+      "runtimeArgs": ["run", "webcam"],
+      "port": 5182
+    }
+  ]
+}

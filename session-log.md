@@ -34,3 +34,32 @@
 **Open**
 - Milestone 1 work packages #1–#3 (started with Opus 5.5 agents).
 - ADR 0001 needs a yes or changes.
+
+## 2026-12-19 (night): milestone 1 built by three agents
+
+**Done**
+- Frontend (#1): Vite + TypeScript, Leaflet with supercluster, hls.js on
+  demand, SteinerDesign vendored in `src/vendor/`. Map, camera view per kind,
+  search, category and country filters, favourites, About with sources,
+  credits and ODbL. Names in `docs/ui-anatomy.md`. Checked in Chrome at
+  1440 and 375 px, light and dark.
+- Enrichment (#2): `tools/enrich.mjs` fills country (Natural Earth polygons),
+  name and place (GeoNames) and category for every camera during
+  `npm run catalog`. Datasets in `data/geo/`.
+- Operations (#3): `tools/probe.mjs` with `data/health.json`,
+  `tools/check-catalog.mjs`, workflows `harvest.yml` (weekly harvest, probe,
+  Pages deploy) and `ci.yml`.
+- Harvester fixes: relative URLs are rejected; doubled host in NPS thumbnails.
+- Checks: typecheck clean, 23 frontend tests and 89 tool tests pass, build ok.
+
+**Open**
+- Workflows have never run. Owner: Settings → Pages → Source "GitHub
+  Actions"; optional `NPS_API_KEY` secret; then run "Harvest and deploy" once.
+- OSM tag-based category rules have not run on real data (Overpass failed on
+  every attempt); the next successful harvest is the first real run.
+- Map tiles are OSM's standard tiles (light use only): pick a keyed or
+  self-hostable provider before launch.
+- Not checked: Safari HLS, a real phone, the build under `/webcam/`.
+- Probe: a timeout counts as dead, from a single vantage point.
+- About 440 OSM entries on wind-station sites are "weather" and may show no
+  camera.
