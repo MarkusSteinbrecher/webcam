@@ -13,7 +13,7 @@
     "test": "vitest run",
     "test:tools": "node --test tools/*.test.mjs",
     "typecheck": "tsc --noEmit",
-    "harvest": "for s in osm wikidata digitraffic nps opentrafficcam; do node tools/harvest/$s.mjs || echo \"harvest $s failed\"; done",
+    "harvest": "for s in osm wikidata digitraffic nps opentrafficcam quebec511; do node tools/harvest/$s.mjs || echo \"harvest $s failed\"; done",
     "harvest:osm": "node tools/harvest/osm.mjs",
     "harvest:wikidata": "node tools/harvest/wikidata.mjs",
     "harvest:digitraffic": "node tools/harvest/digitraffic.mjs",
@@ -22,7 +22,9 @@
     "catalog": "node tools/build-catalog.mjs",
     "enrich": "node tools/enrich.mjs",
     "probe": "node tools/probe.mjs",
-    "check-catalog": "node tools/check-catalog.mjs"
+    "check-catalog": "node tools/check-catalog.mjs",
+    "harvest:quebec511": "node tools/harvest/quebec511.mjs",
+    "resolve": "node tools/resolve.mjs"
   },
   "dependencies": {
     "hls.js": "^1.7.5",

@@ -75,3 +75,42 @@
 - `devhub always webcam` on the mini needs sudo; run it in a terminal there.
 - The mini cannot pull from GitHub over SSH (keychain locked, `gh` token
   invalid); the devhub commit was sent to it directly over SSH.
+
+## 2026-12-20: Montréal and Québec City as a test case
+
+**Done**
+- Before: 4 cameras around Montréal, 1 around Québec City, all link-outs.
+- Added `tools/harvest/quebec511.mjs` (Transports Québec, CC BY 4.0): 695
+  cameras, 205 around Montréal and 206 around Québec City. Now 209 and 207.
+- The viewer can show `iframe` cameras in place (operator embeds).
+
+**Found**
+- Québec 511 cameras cannot be shown in place: the feed gives a player page,
+  the page forbids embedding (CSP `frame-ancestors`), and the site is behind
+  Cloudflare bot protection. They stay link-outs.
+- Ville de Montréal's own camera dataset is no longer public on its portal,
+  and its camera pages return 403 to scripts. Ville de Québec's webcam page
+  is gone (404).
+- Scenic cameras in both cities are on commercial platforms (SkylineWebcams,
+  Skaping, Windy, EarthCam), not in any open dataset.
+
+**Open**
+- How to get cameras that show in place: Windy's API and player, host rules
+  that turn known page links into images or embeds, curated YouTube (#8).
+
+## 2026-12-20 (later): page links to pictures, Windy terms
+
+**Done**
+- `tools/resolve.mjs`: host rules plus a one-GET check of every page camera;
+  results in `data/resolved.json`, applied by the build. 1,009 page links are
+  now shown in place and 889 link-outs have a preview picture. Catalogue:
+  image 11,939, page 6,464, hls 3,742, youtube 260, iframe 137.
+- Windy terms read first-hand (summary in `docs/research.md`): a live lookup
+  is allowed on the free tier with conditions; needs a key and a small proxy.
+
+**Open**
+- Embedded players (feratel, roundshot) load in the frame but could not be
+  seen in the test browser's screenshots; look at one in a normal browser.
+- `npm run resolve` is not in the weekly workflow yet.
+- USGS river cameras (806) still link out.
+- Windy: decision, API key, proxy.

@@ -315,7 +315,7 @@ function renderList(): void {
 function pinMarkup(cam: Cam): string {
   const attrs = [
     categoryOf(cam) === 'traffic' ? 'data-shape="square"' : '',
-    cam.kind === 'page' || cam.kind === 'iframe' ? 'data-hollow' : '',
+    cam.kind === 'page' ? 'data-hollow' : '',
   ].join(' ');
   return `<span class="app-pin__dot" ${attrs}></span>`;
 }

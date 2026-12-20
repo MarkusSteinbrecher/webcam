@@ -11,8 +11,9 @@ import { resolve } from 'node:path';
 import { CREDITS, enrichAll, loadGeo } from './enrich.mjs';
 import { RAW_DIR, ROOT } from './harvest/lib.mjs';
 import { dropDead, loadHealth, MAX_FAILS } from './health-filter.mjs';
+import { loadResolved, resolveCam } from './resolve.mjs';
 
-const SOURCE_ORDER = ['nps', 'digitraffic', 'osm', 'wikidata', 'opentrafficcam'];
+const SOURCE_ORDER = ['nps', 'digitraffic', 'quebec511', 'osm', 'wikidata', 'opentrafficcam'];
 
 const readJson = async (file, fallback) => {
   try {
@@ -36,7 +37,14 @@ const byUrl = new Map();
 const ids = new Set();
 const dropped = {};
 
+// Host rules and data/resolved.json turn page links into images or embeds.
+const resolved = loadResolved();
+let converted = 0;
+
 function add(c, source) {
+  const before = c.kind;
+  c = resolveCam(c, resolved);
+  if (c.kind !== before) converted++;
   const key = urlKey(c.url);
   if (byUrl.has(key) || ids.has(c.id)) {
     dropped[source] = (dropped[source] || 0) + 1;
@@ -92,6 +100,7 @@ console.log(`  by source:   ${tally(cams, 'source')}`);
 console.log(`  by kind:     ${tally(cams, 'kind')}`);
 console.log(`  by category: ${tally(cams, 'category')}`);
 console.log(`  duplicates dropped: ${JSON.stringify(dropped)}`);
+console.log(`  page links converted to image or embed: ${converted}; link-outs with a preview picture: ${cams.filter((c) => c.kind === 'page' && c.thumbnail).length}`);
 console.log(
   health
     ? `  dead dropped (fails >= ${MAX_FAILS}, health checked ${health.checked ?? 'never'}): ${dead.length}`

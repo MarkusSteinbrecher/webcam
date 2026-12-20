@@ -9,7 +9,7 @@ const KIND_LABEL: Record<string, string> = {
   image: 'Still image',
   hls: 'Video stream',
   youtube: 'YouTube',
-  iframe: 'On the source site',
+  iframe: 'Embedded player',
   page: 'On the source site',
 };
 
@@ -94,6 +94,9 @@ export class Viewer {
         break;
       case 'youtube':
         this.youtube(cam);
+        break;
+      case 'iframe':
+        this.frame(cam);
         break;
       default:
         this.linkOut(cam);
@@ -241,6 +244,23 @@ export class Viewer {
     this.setState('ready');
     this.media.append(frame);
     this.status.textContent = 'Played by YouTube';
+  }
+
+  /** The operator's own player page, embedded. Used only where the source offers it for that. */
+  private frame(cam: Cam): void {
+    const frame = el('iframe', {
+      class: 'app-viewer__frame',
+      src: cam.url,
+      title: `Camera player: ${displayName(cam)}`,
+      allow: 'autoplay; fullscreen',
+      allowfullscreen: '',
+      loading: 'lazy',
+      referrerpolicy: 'no-referrer',
+      sandbox: 'allow-scripts allow-same-origin allow-popups',
+    });
+    this.setState('ready');
+    this.media.append(frame);
+    this.status.textContent = `Played by ${hostOf(cam.url) ?? 'the source site'}`;
   }
 
   private linkOut(cam: Cam, reason = 'This camera is shown on its own site.'): void {

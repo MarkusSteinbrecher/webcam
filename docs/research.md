@@ -29,6 +29,7 @@ Ordered by value for a travel-oriented site.
 | **OpenStreetMap** `contact:webcam=*` (plus `surveillance=webcam`, `website`/`url` on camera nodes) | Worldwide, scenic + ski + harbour + city cams; 10 367 objects on taginfo (2026-12-19), plus 2 055 `surveillance=webcam` | ODbL — attribution + share-alike on the derived database | Overpass API | The nearest thing to a community webcam DB. Links are often pages, not direct images. [CartoCams](https://wiki.openstreetmap.org/wiki/CartoCams) already visualises it. We could also contribute back by mapping cams in OSM. |
 | **Wikidata** property P4238 "webcam page URL" | Worldwide, landmarks/ski resorts/cities | CC0 | SPARQL | 763 statements, 704 with coordinates. Almost all are pages, not images. Gives labels in many languages. |
 | **Finland — Digitraffic weathercams** | Whole country, road/weather cams | CC BY 4.0 ("Source: Fintraffic / Digitraffic") | `/api/weathercam/v1/stations`, images at `weathercam.digitraffic.fi/{id}.jpg` | No key. Send a `Digitraffic-User` header. 810 stations, 2 282 presets (one image per direction). Images refresh ~10 min. |
+| **Québec — Transports Québec (Québec 511) cameras** | Whole province, 695 road cameras (205 around Montréal, 206 around Québec City) | CC BY 4.0 | WFS/GeoJSON on Données Québec, no key | Gives a player page per camera, not an image. The page forbids embedding (CSP `frame-ancestors`) and the site sits behind Cloudflare bot protection, so these are link-out only. Harvested by `tools/harvest/quebec511.mjs`. |
 | **Singapore — data.gov.sg traffic-images** | Expressways + checkpoints | Singapore Open Data Licence (commercial use OK) | `api.data.gov.sg/v1/transport/traffic-images` | The v1 endpoint answered with only 8 cameras and no names (normally ~90): check the current v2 API before writing a harvester. |
 | **Australia — Transport for NSW live traffic cameras** | NSW | CC BY | API with key | |
 | **OpenTrafficCamMap** ([GitHub](https://github.com/AidanWelch/OpenTrafficCamMap)) | USA, 9 583 cameras (5 913 JPEG, 3 670 HLS), with lat/lon | Repo is MIT; the feeds belong to each state DOT | `cameras/USA.json` | Only 9 states so far (AL, CA, DE, HI, IN, KY, OH, TN, WA). Actively maintained (last commit 2026-12-19). Some states restrict reuse (e.g. PennDOT needs a licence agreement). |
@@ -93,6 +94,42 @@ come out as `IT`. The OSM numbers above come from records harvested before the
 harvester kept OSM tags; the tag rules take effect at the next OSM harvest
 (two Overpass attempts on 2026-12-19 failed with 502/504 on all mirrors).
 `public/cams.json` grew from 5.8 MB to 6.3 MB (0.95 MB gzip), mostly from `place`.
+
+## Windy as a live lookup (terms read 2026-12-19)
+
+Allowed on the free tier, with conditions. Windy data may never enter this
+catalogue; it can only be fetched when a visitor looks at an area and shown
+with Windy's own player.
+
+- The API key may not be published, so a static site needs a small proxy
+  (for example a Cloudflare Worker) that holds the key and only passes
+  map-area queries.
+- No storing or redistributing of Windy data, and staff say no caching.
+- Attribution "Webcams provided by windy.com — add a webcam" with both links,
+  and every image linked to Windy.
+- Embed only the `player` URLs the API returns; their ads must stay.
+- Query only what visitors look at; no sweeps.
+- Free tier: small images, image URLs valid 10 to 15 minutes, no published
+  request limit. Professional is 9,990 € a year.
+- Endpoint for a map: `GET /webcams/api/v3/map/clusters` with a bounding box
+  and zoom.
+
+Open questions for Windy: whether a domain-restricted key in browser code is
+acceptable, whether a proxy may cache for a few minutes, and the request
+limits of the free tier.
+
+## Turning page links into pictures (2026-12-20)
+
+`tools/resolve.mjs` and its host rules, applied by the catalogue build:
+
+- 1,009 page links became cameras shown in place: 664 URLs that answer with
+  an image although they look like pages (Ottawa traffic 348, ctroads.org 80,
+  fl511.com 42, Land Oberösterreich 38, …), plus host rules for
+  foto-webcam.eu, Caltrans, feratel and roundshot players.
+- 889 link-outs now carry a preview picture taken from the page's og:image.
+- 1,721 of 6,406 pages did not answer (403, 404, bad certificates, timeouts).
+- Not solved: USGS river cameras (806, a single-page app with no picture in
+  the HTML) and the wind-station sites.
 
 ## Things to stay away from
 

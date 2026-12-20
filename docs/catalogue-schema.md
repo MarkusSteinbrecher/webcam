@@ -61,6 +61,15 @@ point; `node tools/enrich.mjs` alone re-enriches `public/cams.json` in place.
 `data/geo/` is regenerated with `tools/geodata/prepare.mjs` (sources and
 licences in its header).
 
+## Page links that can be shown
+
+A harvester may only know the page a camera is on (`kind: "page"`). The build
+upgrades those where it can: `HOST_RULES` in `tools/resolve.mjs` rewrite known
+hosts offline, and `data/resolved.json` (written by `npm run resolve`, one
+polite GET per page camera) records pages that answer with an image and
+preview pictures for the rest. `iframe` is only for player pages their
+operator offers for embedding.
+
 ## Writing a harvester
 
 One file per source in `tools/harvest/<source>.mjs`, Node 20+, no

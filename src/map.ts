@@ -174,7 +174,7 @@ export class CamMap {
 
   private camMarker(cam: Cam): L.Marker {
     const traffic = cam.category === 'traffic';
-    const linkOut = cam.kind === 'page' || cam.kind === 'iframe';
+    const linkOut = cam.kind === 'page';
     const selected = cam.id === this.selected?.id;
     const marker = L.marker([cam.lat, cam.lon], {
       icon: L.divIcon({
