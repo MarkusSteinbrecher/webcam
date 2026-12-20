@@ -31,6 +31,9 @@ const ui = {
   browse: $('browse'),
   browseTitle: $('browse-title'),
   fit: $<HTMLButtonElement>('fit'),
+  trafficNote: $('traffic-note'),
+  trafficNoteText: $('traffic-note-text'),
+  trafficShow: $<HTMLButtonElement>('traffic-show'),
   chips: $('category-chips'),
   country: $<HTMLSelectElement>('country'),
   favOnly: $<HTMLButtonElement>('favourites-only'),
@@ -110,6 +113,8 @@ let catalogue: Catalogue | null = null;
 let indexed: Indexed[] = [];
 let byId = new Map<string, Cam>();
 let filtered: Cam[] = [];
+/** Traffic cameras that match the other filters while the traffic category is off. */
+let hiddenTraffic: Cam[] = [];
 let filter: FilterState = defaultFilter();
 /** Cameras stacked on one spot, shown in the list after a click on their cluster. */
 let stack: Cam[] | null = null;
@@ -239,6 +244,9 @@ favourites.onChange(() => {
 
 function refilter(): void {
   filtered = applyFilter(indexed, filter, favourites.all);
+  hiddenTraffic = filter.categories.has('traffic')
+    ? []
+    : applyFilter(indexed, { ...filter, categories: new Set(['traffic']) }, favourites.all);
   camMap.setCams(filtered);
   ui.browseTitle.textContent = `${nf.format(filtered.length)} ${filtered.length === 1 ? 'camera' : 'cameras'}`;
   renderList();
@@ -289,8 +297,28 @@ function listSource(): { title: string; cams: Cam[]; clearable: boolean } {
   };
 }
 
+/** Says how many traffic cameras the default filter leaves out, here and overall. */
+function renderTrafficNote(): void {
+  const total = hiddenTraffic.length;
+  ui.trafficNote.hidden = total === 0;
+  if (!total) return;
+  const here = filter.query.trim() ? total : camMap.camsInView(hiddenTraffic).length;
+  const noun = total === 1 ? 'traffic camera is' : 'traffic cameras are';
+  ui.trafficNoteText.textContent =
+    here === total
+      ? `${nf.format(total)} ${noun} hidden.`
+      : `${nf.format(total)} ${noun} hidden, ${nf.format(here)} of them in view.`;
+}
+
+ui.trafficShow.addEventListener('click', () => {
+  filter = { ...filter, categories: new Set([...filter.categories, 'traffic']) };
+  ui.chips.querySelector('[data-category="traffic"]')?.setAttribute('aria-pressed', 'true');
+  refilter();
+});
+
 function renderList(): void {
   if (!catalogue) return;
+  renderTrafficNote();
   const { title, cams, clearable } = listSource();
   ui.listTitle.textContent = title;
   ui.listClear.hidden = !clearable;

@@ -90,10 +90,10 @@ export class CamMap {
     this.render();
   }
 
-  /** Cameras of the current set whose position is inside the visible area. */
-  camsInView(): Cam[] {
+  /** Cameras (the current set unless others are given) inside the visible area. */
+  camsInView(cams: Cam[] = this.cams): Cam[] {
     const b = this.map.getBounds();
-    return this.cams.filter((c) => b.contains([c.lat, c.lon]) || b.contains([c.lat, c.lon + 360]) || b.contains([c.lat, c.lon - 360]));
+    return cams.filter((c) => b.contains([c.lat, c.lon]) || b.contains([c.lat, c.lon + 360]) || b.contains([c.lat, c.lon - 360]));
   }
 
   center(): L.LatLng {
