@@ -118,6 +118,6 @@
 ## 2026-12-20 (evening): hidden traffic note
 
 - Committed and pushed the Québec 511 and resolver work (`4c4e08e`); the Mac mini pulled it, harvested Québec 511 and rebuilt its catalogue. `devhub always webcam` is now set on the mini.
-- Added a note under the camera count: "16,390 traffic cameras are hidden, N of them in view." with a "Show them" button that switches the traffic category on. Files: `index.html`, `src/main.ts`, `src/map.ts`, `src/app.css`. Not committed yet.
+- Added a note under the camera count: "16,390 traffic cameras are hidden, N of them in view." with a "Show them" button that switches the traffic category on. Files: `index.html`, `src/main.ts`, `src/map.ts`, `src/app.css` (`9bf2439`, pushed, on the mini).
 - Looked at "more cameras in the list than on the map": counts match, the map groups cameras into numbered circles. A smaller cluster radius (36) made the circles overlap over Europe, so it stays at 56.
 - Open: scenic cameras for Montréal and Québec City need Windy (API key from Markus, small proxy).
